@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Republica Bar — Karlovy Vary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dark: #8B6914;
+    --dark: #0A0A0A;
+    --dark2: #111111;
+    --dark3: #1A1A1A;
+    --dark4: #222222;
+    --cream: #F5F0E8;
+    --text-light: #E8E0D0;
+    --text-muted: #8A8070;
+    --red: #8B1A1A;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Raleway', sans-serif;
+    background: var(--dark);
+    color: var(--text-light);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 99998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, border-color 0.3s;
+    opacity: 0.6;
+  }
+
+  /* LOADER */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--dark);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .loader-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .loader-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--cream);
+    overflow: hidden;
+  }
+  .loader-logo span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(60px);
+    animation: letterIn 0.6s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+  .loader-sub {
+    font-family: 'Raleway', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.6em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 1.2s forwards;
+  }
+  .loader-line {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: lineGrow 1.2s ease 0.8s forwards;
+  }
+  .loader-progress {
+    position: absolute;
+    bottom: -60px;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeInUp 0.5s ease 0.5s forwards;
+  }
+  @keyframes letterIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  @keyframes lineGrow {
+    to { width: 200px; }
+  }
+  #loader.hide {
+    animation: loaderOut 0.8s cubic-bezier(0.76,0,0.24,1) forwards;
+  }
+  @keyframes loaderOut {
+    0% { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); }
+    100% { clip-path: polygon(0 0,100% 0,100% 0%,0 0%); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    padding: 14px 40px;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* LANGUAGE */
+  .lang-switcher {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .lang-btn {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: none;
+    transition: color 0.3s;
+    padding: 4px 6px;
+    position: relative;
+  }
+  .lang-btn.active { color: var(--gold); }
+  .lang-btn:hover { color: var(--cream); }
+  .lang-sep {
+    width: 1px; height: 12px;
+    background: rgba(255,255,255,0.15);
+  }
+
+  /* HAMBURGER */
+  .burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: none;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+  .burger span {
+    display: block;
+    width: 24px; height: 1.5px;
+    background: var(--cream);
+    transition: all 0.3s;
+  }
+  .burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .burger.open span:nth-child(2) { opacity: 0; }
+  .burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,10,0.98);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: var(--cream);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  /* HERO */
+  #hero {
+    height: 100vh;
+    min-height: 600px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(139,26,26,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #0A0A0A 0%, #111111 50%, #0A0A0A 100%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    from { transform: translateY(0); }
+    to { transform: translateY(80px); }
+  }
+  .hero-content {
+    position: relative;
+    text-align: center;
+    z-index: 2;
+    padding: 0 20px;
+  }
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.6em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 2s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 10vw, 130px);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: heroTitleIn 1s cubic-bezier(0.22,1,0.36,1) 2.1s forwards;
+    position: relative;
+  }
+  .hero-title .outline-text {
+    -webkit-text-stroke: 1px var(--gold);
+    color: transparent;
+    display: block;
+  }
+  @keyframes heroTitleIn {
+    from { opacity: 0; transform: translateY(40px) skewY(2deg); }
+    to { opacity: 1; transform: translateY(0) skewY(0); }
+  }
+  .hero-subtitle {
+    font-size: clamp(12px, 2vw, 16px);
+    letter-spacing: 0.25em;
+    color: var(--text-muted);
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 2.4s forwards;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 48px;
+    padding: 16px 40px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: none;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 2.7s forwards;
+  }
+  .hero-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+  }
+  .hero-cta:hover { color: var(--dark); }
+  .hero-cta:hover::before { transform: scaleX(1); }
+  .hero-cta span { position: relative; z-index: 1; }
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 3s forwards;
+  }
+  .hero-scroll span {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+  .hero-decor {
+    position: absolute;
+    width: 300px; height: 300px;
+    border: 1px solid rgba(201,168,76,0.08);
+    border-radius: 50%;
+    animation: rotateSlow 30s linear infinite;
+  }
+  .hero-decor:nth-child(2) {
+    width: 500px; height: 500px;
+    animation-duration: 45s;
+    animation-direction: reverse;
+    border-color: rgba(201,168,76,0.05);
+  }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .hero-decor-dot {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    top: -3px; left: 50%;
+    transform: translateX(-50%);
+    opacity: 0.6;
+  }
+
+  /* SECTIONS */
+  section { padding: 100px 40px; }
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.6em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .section-line {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 32px 0;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* ABOUT / INTRO */
+  #about { background: var(--dark2); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+  .about-text p {
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+  .about-text p strong {
+    color: var(--cream);
+    font-weight: 500;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-img-frame {
+    aspect-ratio: 4/5;
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-img-frame::before {
+    content: 'REPUBLICA';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: rgba(201,168,76,0.05);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .about-img-frame .inner-visual {
+    position: absolute; inset: 20px;
+    border: 1px solid rgba(201,168,76,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .gold-icon {
+    width: 60px; height: 60px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--gold);
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .stat-box {
+    padding: 24px;
+    border: 1px solid rgba(201,168,76,0.15);
+    background: var(--dark3);
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .corner-accent {
+    position: absolute;
+    width: 30px; height: 30px;
+    border-top: 2px solid var(--gold);
+    border-left: 2px solid var(--gold);
+    top: -8px; left: -8px;
+  }
+  .corner-accent.br {
+    top: auto; left: auto;
+    bottom: -8px; right: -8px;
+    border-top: none; border-left: none;
+    border-bottom: 2px solid var(--gold);
+    border-right: 2px solid var(--gold);
+  }
+
+  /* ADVANTAGES */
+  #advantages { background: var(--dark); }
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(201,168,76,0.1);
+    margin-top: 60px;
+    border: 1px solid rgba(201,168,76,0.1);
+  }
+  .adv-item {
+    background: var(--dark);
+    padding: 50px 40px;
+    transition: background 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .adv-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .adv-item:hover { background: var(--dark3); }
+  .adv-item:hover::before { transform: scaleX(1); }
+  .adv-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: rgba(201,168,76,0.08);
+    line-height: 1;
+    position: absolute;
+    top: 20px; right: 30px;
+  }
+  .adv-icon {
+    width: 48px; height: 48px;
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 24px;
+    color: var(--gold);
+    transition: border-color 0.4s, background 0.4s;
+  }
+  .adv-item:hover .adv-icon {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.08);
+  }
+  .adv-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 12px;
+  }
+  .adv-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* SERVICES */
+  #services { background: var(--dark2); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .service-card {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.1);
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s, transform 0.4s;
+  }
+  .service-card:hover {
+    border-color: rgba(201,168,76,0.4);
+    transform: translateY(-4px);
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--gold);
+    transition: height 0.4s;
+  }
+  .service-card:hover::after { height: 100%; }
+  .service-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .service-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--cream);
+    margin-bottom: 14px;
+  }
+  .service-desc {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border: 1px solid rgba(201,168,76,0.2);
+    color: var(--gold);
+  }
+
+  /* MENU / ASSORTMENT */
+  #menu { background: var(--dark); overflow: hidden; }
+  .menu-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 60px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .menu-tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid rgba(201,168,76,0.15);
+  }
+  .menu-tab {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: none;
+    transition: all 0.3s;
+    border-right: 1px solid rgba(201,168,76,0.15);
+  }
+  .menu-tab:last-child { border-right: none; }
+  .menu-tab.active { background: var(--gold); color: var(--dark); }
+  .menu-tab:hover:not(.active) { color: var(--cream); background: rgba(201,168,76,0.05); }
+  .menu-content { display: none; }
+  .menu-content.active { display: grid; }
+  .menu-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.08);
+  }
+  .menu-item {
+    background: var(--dark);
+    padding: 32px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    transition: background 0.3s;
+  }
+  .menu-item:hover { background: var(--dark3); }
+  .menu-item-info {}
+  .menu-item-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--cream);
+    margin-bottom: 6px;
+  }
+  .menu-item-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .menu-item-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* MAP */
+  #contact {
+    background: var(--dark2);
+    padding: 100px 0 0;
+  }
+  .contact-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 0;
+    margin-top: 60px;
+    border: 1px solid rgba(201,168,76,0.15);
+  }
+  .contact-info {
+    padding: 60px;
+    background: var(--dark3);
+    border-right: 1px solid rgba(201,168,76,0.15);
+  }
+  .contact-item {
+    margin-bottom: 36px;
+  }
+  .contact-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .contact-value {
+    font-size: 15px;
+    color: var(--cream);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .contact-value a {
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .contact-value a:hover { color: var(--gold); }
+  .map-container {
+    height: 500px;
+    overflow: hidden;
+    position: relative;
+  }
+  .map-container iframe {
+    width: 100%; height: 100%;
+    border: none;
+    filter: grayscale(70%) contrast(1.1);
+    display: block;
+  }
+  .map-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,10,0.3);
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .map-container:hover .map-overlay { opacity: 0; }
+  .map-container:hover iframe { filter: grayscale(20%) contrast(1.05); }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    gap: 20px;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--cream);
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-text {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+  .footer-links {
+    display: flex;
+    gap: 24px;
+  }
+  .footer-links a {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .about-visual { max-width: 400px; }
+    .adv-grid { grid-template-columns: repeat(2, 1fr); }
+    .menu-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    nav.scrolled { padding: 12px 20px; }
+    .nav-links { display: none; }
+    .lang-switcher { display: none; }
+    .burger { display: flex; }
+    section { padding: 70px 20px; }
+    .container { padding: 0; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+    .adv-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .contact-info { padding: 40px 20px; border-right: none; border-bottom: 1px solid rgba(201,168,76,0.15); }
+    footer { flex-direction: column; text-align: center; padding: 30px 20px; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    .menu-tabs { flex-wrap: wrap; }
+    .service-card { padding: 32px 24px; }
+    .contact-inner { padding: 0 20px; }
+    .hero-title { font-size: 52px; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: 42px; }
+    .adv-item { padding: 36px 24px; }
+    .menu-header { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* Particle canvas */
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Horizontal marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    padding: 16px 0;
+    background: var(--dark);
+    margin: 60px 0 0;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 60px;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .marquee-item::after {
+    content: '◆';
+    color: var(--gold);
+    font-size: 8px;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Canvas particles (fixed background) -->
+<canvas id="particles"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo" id="loaderLogo"></div>
+    <div class="loader-line"></div>
+    <div class="loader-sub" data-i18n="loader_sub">Karlovy Vary · Est. Since</div>
+    <div class="loader-progress" id="loaderProgress">0%</div>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()" data-i18n="nav_about">O nás</a>
+  <a href="#advantages" onclick="closeMobile()" data-i18n="nav_adv">Výhody</a>
+  <a href="#services" onclick="closeMobile()" data-i18n="nav_services">Služby</a>
+  <a href="#menu" onclick="closeMobile()" data-i18n="nav_menu">Nápoje</a>
+  <a href="#contact" onclick="closeMobile()" data-i18n="nav_contact">Kontakt</a>
+  <div class="lang-switcher" style="margin-top:20px;">
+    <button class="lang-btn active" onclick="setLang('cs');closeMobile()">CS</button>
+    <div class="lang-sep"></div>
+    <button class="lang-btn" onclick="setLang('en');closeMobile()">EN</button>
+    <div class="lang-sep"></div>
+    <button class="lang-btn" onclick="setLang('de');closeMobile()">DE</button>
+    <div class="lang-sep"></div>
+    <button class="lang-btn" onclick="setLang('ru');closeMobile()">RU</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Repub<span>lica</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" data-i18n="nav_about">O nás</a></li>
+    <li><a href="#advantages" data-i18n="nav_adv">Výhody</a></li>
+    <li><a href="#services" data-i18n="nav_services">Služby</a></li>
+    <li><a href="#menu" data-i18n="nav_menu">Nápoje</a></li>
+    <li><a href="#contact" data-i18n="nav_contact">Kontakt</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:20px;">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+      <div class="lang-sep"></div>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <div class="lang-sep"></div>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <div class="lang-sep"></div>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+    <button class="burger" id="burger" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-decor"><div class="hero-decor-dot"></div></div>
+  <div class="hero-decor"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" data-i18n="hero_eyebrow">Karlovy Vary · Bar & Lounge</p>
+    <h1 class="hero-title">
+      <span>Repub</span><span class="outline-text">lica</span>
+    </h1>
+    <p class="hero-subtitle" data-i18n="hero_sub">Místo, kde se setkávají chutě a atmosféra</p>
+    <a href="#about" class="hero-cta"><span data-i18n="hero_cta">Objevit více</span></a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span data-i18n="scroll">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <span class="section-label reveal" data-i18n="about_label">O nás</span>
+    <h2 class="section-title reveal reveal-delay-1" data-i18n="about_title">Srdce <em>Karlových Varů</em></h2>
+    <div class="about-grid">
+      <div class="about-text reveal reveal-delay-2">
+        <p data-i18n="about_p1"><strong>Republica Bar</strong> je více než jen bar. Jsme místo, kde se setkávají přátelé, kde se slaví výjimečné chvíle a kde každý večer vypráví svůj vlastní příběh.</p>
+        <p data-i18n="about_p2">Nacházíme se v srdci Karlových Varů, v ulici Úvalská 28, kde vás přivítá přátelská atmosféra, pečlivě připravené nápoje a nezapomenutelná hudba.</p>
+        <p data-i18n="about_p3">Naším posláním je nabídnout vám perfektní zážitek — ať přicházíte relaxovat, oslavovat nebo jednoduše si vychutnat výjimečný koktejl.</p>
+        <div class="section-line"></div>
+        <div class="about-stats">
+          <div class="stat-box reveal reveal-delay-3">
+            <div class="stat-num">100+</div>
+            <div class="stat-label" data-i18n="stat1">Druhů nápojů</div>
+          </div>
+          <div class="stat-box reveal reveal-delay-4">
+            <div class="stat-num">∞</div>
+            <div class="stat-label" data-i18n="stat2">Skvělých večerů</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual reveal reveal-delay-3">
+        <div class="about-img-frame">
+          <div class="inner-visual">
+            <div class="gold-icon">🍸</div>
+            <div style="text-align:center;">
+              <div style="font-family:'Playfair Display',serif;font-size:28px;color:var(--gold);font-weight:700;">Republica</div>
+              <div style="font-size:11px;letter-spacing:0.4em;color:var(--text-muted);margin-top:6px;">BAR & LOUNGE</div>
+            </div>
+            <div style="font-size:11px;letter-spacing:0.3em;color:var(--text-muted);text-align:center;">KARLOVY VARY</div>
+          </div>
+        </div>
+        <div class="corner-accent"></div>
+        <div class="corner-accent br"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="container">
+    <span class="section-label reveal" data-i18n="adv_label">Proč my</span>
+    <h2 class="section-title reveal reveal-delay-1" data-i18n="adv_title">Naše <em>výhody</em></h2>
+    <div class="adv-grid">
+      <div class="adv-item reveal reveal-delay-1">
+        <div class="adv-num">01</div>
+        <div class="adv-icon">🥂</div>
+        <div class="adv-title" data-i18n="adv1_title">Prémiový sortiment</div>
+        <p class="adv-text" data-i18n="adv1_text">Výběr z více než 100 druhů nápojů — od klasických koktejlů po exkluzivní alkoholy a nealkoholické speciality.</p>
+      </div>
+      <div class="adv-item reveal reveal-delay-2">
+        <div class="adv-num">02</div>
+        <div class="adv-icon">🎵</div>
+        <div class="adv-title" data-i18n="adv2_title">Živá atmosféra</div>
+        <p class="adv-text" data-i18n="adv2_text">Pečlivě vybraná hudba a výjimečná atmosféra, která proměňuje každý večer v nezapomenutelný zážitek.</p>
+      </div>
+      <div class="adv-item reveal reveal-delay-3">
+        <div class="adv-num">03</div>
+        <div class="adv-icon">👨‍🍳</div>
+        <div class="adv-title" data-i18n="adv3_title">Zkušení barmani</div>
+        <p class="adv-text" data-i18n="adv3_text">Náš tým zkušených barmanů připraví každý nápoj s maximální péčí a odborností.</p>
+      </div>
+      <div class="adv-item reveal reveal-delay-4">
+        <div class="adv-num">04</div>
+        <div class="adv-icon">📍</div>
+        <div class="adv-title" data-i18n="adv4_title">Ideální poloha</div>
+        <p class="adv-text" data-i18n="adv4_text">Srdce Karlových Varů — snadno dostupné, ve výborné lokalitě s možností parkování.</p>
+      </div>
+      <div class="adv-item reveal reveal-delay-5">
+        <div class="adv-num">05</div>
+        <div class="adv-icon">🎉</div>
+        <div class="adv-title" data-i18n="adv5_title">Soukromé akce</div>
+        <p class="adv-text" data-i18n="adv5_text">Organizujeme narozeninové oslavy, firemní akce a soukromé večírky na míru vašim přáním.</p>
+      </div>
+      <div class="adv-item reveal reveal-delay-1">
+        <div class="adv-num">06</div>
+        <div class="adv-icon">🌐</div>
+        <div class="adv-title" data-i18n="adv6_title">Vícejazyčný personál</div>
+        <p class="adv-text" data-i18n="adv6_text">Náš personál hovoří česky, anglicky, německy i rusky — přivítáme hosty z celého světa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <span class="section-label reveal" data-i18n="serv_label">Služby</span>
+    <h2 class="section-title reveal reveal-delay-1" data-i18n="serv_title">Co <em>nabízíme</em></h2>
+    <div class="services-grid">
+      <div class="service-card reveal reveal-delay-1">
+        <span class="service-icon">🍹</span>
+        <h3 class="service-title" data-i18n="s1_title">Bar & Koktejly</h3>
+        <p class="service-desc" data-i18n="s1_desc">Klasické i autorské koktejly, míchanépoháry a prémiové alkoholy z celého světa. Každý nápoj je malým uměleckým dílem.</p>
+        <div class="service-tags">
+          <span class="tag" data-i18n="s1_t1">Koktejly</span>
+          <span class="tag" data-i18n="s1_t2">Whisky</span>
+          <span class="tag" data-i18n="s1_t3">Gin</span>
+          <span class="tag" data-i18n="s1_t4">Rum</span>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <span class="service-icon">🥃</span>
+        <h3 class="service-title" data-i18n="s2_title">Prémiové nápoje</h3>
+        <p class="service-desc" data-i18n="s2_desc">Bohatý výběr prémiových whisky, vodek, rumu a dalších destilátů. Pivo ze sudu i v lahvích, vína a šumivá vína.</p>
+        <div class="service-tags">
+          <span class="tag" data-i18n="s2_t1">Pivo</span>
+          <span class="tag" data-i18n="s2_t2">Víno</span>
+          <span class="tag" data-i18n="s2_t3">Prosecco</span>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <span class="service-icon">🎂</span>
+        <h3 class="service-title" data-i18n="s3_title">Soukromé oslavy</h3>
+        <p class="service-desc" data-i18n="s3_desc">Pronajměte celý bar nebo jeho část pro vaši výjimečnou příležitost. Narozeniny, rozlučky, firemní večírky — vše připravíme na míru.</p>
+        <div class="service-tags">
+          <span class="tag" data-i18n="s3_t1">Narozeniny</span>
+          <span class="tag" data-i18n="s3_t2">Firemní akce</span>
+          <span class="tag" data-i18n="s3_t3">Večírky</span>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-4">
+        <span class="service-icon">☕</span>
+        <h3 class="service-title" data-i18n="s4_title">Nealkoholické nápoje</h3>
+        <p class="service-desc" data-i18n="s4_desc">Výběr džusů, limonád, kávy a čajů. Speciální mocktejly pro ty, kteří nekonzumují alkohol — každý si u nás najde to své.</p>
+        <div class="service-tags">
+          <span class="tag" data-i18n="s4_t1">Káva</span>
+          <span class="tag" data-i18n="s4_t2">Čaj</span>
+          <span class="tag" data-i18n="s4_t3">Mocktejly</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU / ASSORTMENT -->
+<section id="menu">
+  <div class="container">
+    <div class="menu-header">
+      <div>
+        <span class="section-label reveal" data-i18n="menu_label">Sortiment</span>
+        <h2 class="section-title reveal reveal-delay-1" data-i18n="menu_title">Výběr <em>nápojů</em></h2>
+      </div>
+      <div class="menu-tabs reveal reveal-delay-2">
+        <button class="menu-tab active" onclick="switchTab('cocktails')" data-i18n="tab1">Koktejly</button>
+        <button class="menu-tab" onclick="switchTab('beer')" data-i18n="tab2">Pivo & Víno</button>
+        <button class="menu-tab" onclick="switchTab('spirits')" data-i18n="tab3">Destiláty</button>
+        <button class="menu-tab" onclick="switchTab('soft')" data-i18n="tab4">Nealko</button>
+      </div>
+    </div>
+
+    <div class="menu-content active" id="tab-cocktails">
+      <div class="menu-grid">
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Mojito</div><div class="menu-item-desc">Rum, máta, limetka, třtinový cukr</div></div><div class="menu-item-price">149 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Aperol Spritz</div><div class="menu-item-desc">Aperol, Prosecco, soda</div></div><div class="menu-item-price">159 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Old Fashioned</div><div class="menu-item-desc">Bourbon, Angostura, pomeranč</div></div><div class="menu-item-price">179 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Cosmopolitan</div><div class="menu-item-desc">Vodka, Triple Sec, brusinka</div></div><div class="menu-item-price">159 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Negroni</div><div class="menu-item-desc">Gin, Campari, vermouth rosso</div></div><div class="menu-item-price">169 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Margarita</div><div class="menu-item-desc">Tequila, Triple Sec, limetka</div></div><div class="menu-item-price">155 Kč</div></div>
+      </div>
+    </div>
+
+    <div class="menu-content" id="tab-beer">
+      <div class="menu-grid">
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Pilsner Urquell</div><div class="menu-item-desc">Čepované · 0,5L</div></div><div class="menu-item-price">65 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Kozel Tmavý</div><div class="menu-item-desc">Čepované · 0,5L</div></div><div class="menu-item-price">59 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Budvar 12°</div><div class="menu-item-desc">Lahvové · 0,5L</div></div><div class="menu-item-price">69 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Chardonnay</div><div class="menu-item-desc">Bílé víno · 0,15L</div></div><div class="menu-item-price">89 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Merlot</div><div class="menu-item-desc">Červené víno · 0,15L</div></div><div class="menu-item-price">89 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Prosecco</div><div class="menu-item-desc">Šumivé víno · 0,15L</div></div><div class="menu-item-price">99 Kč</div></div>
+      </div>
+    </div>
+
+    <div class="menu-content" id="tab-spirits">
+      <div class="menu-grid">
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Jameson</div><div class="menu-item-desc">Irská whiskey · 4cl</div></div><div class="menu-item-price">89 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Jack Daniel's</div><div class="menu-item-desc">Tennessee whiskey · 4cl</div></div><div class="menu-item-price">95 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Hendrick's Gin</div><div class="menu-item-desc">Prémium gin · 4cl</div></div><div class="menu-item-price">110 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Absolut Vodka</div><div class="menu-item-desc">Švédská vodka · 4cl</div></div><div class="menu-item-price">79 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Bacardi Rum</div><div class="menu-item-desc">Bílý rum · 4cl</div></div><div class="menu-item-price">79 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Patrón Silver</div><div class="menu-item-desc">Prémium tequila · 4cl</div></div><div class="menu-item-price">125 Kč</div></div>
+      </div>
+    </div>
+
+    <div class="menu-content" id="tab-soft">
+      <div class="menu-grid">
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Espresso</div><div class="menu-item-desc">Italská káva · double shot</div></div><div class="menu-item-price">55 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Fresh džus</div><div class="menu-item-desc">Pomeranč / jablko / mango</div></div><div class="menu-item-price">75 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Virgin Mojito</div><div class="menu-item-desc">Máta, limetka, třtinový cukr, soda</div></div><div class="menu-item-price">89 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Ledový čaj</div><div class="menu-item-desc">Domácí příprava · různé příchutě</div></div><div class="menu-item-price">65 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Limonáda</div><div class="menu-item-desc">Čerstvá citronáda s mátou</div></div><div class="menu-item-price">69 Kč</div></div>
+        <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name">Red Bull</div><div class="menu-item-desc">Energy drink · 250ml</div></div><div class="menu-item-price">79 Kč</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <span class="section-label reveal" data-i18n="contact_label">Kontakt</span>
+    <h2 class="section-title reveal reveal-delay-1" data-i18n="contact_title">Najděte <em>nás</em></h2>
+    <div class="contact-grid reveal reveal-delay-2">
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="contact-label" data-i18n="c_addr">Adresa</div>
+          <div class="contact-value">Úvalská 631/28<br>360 01 Karlovy Vary<br>Česká republika</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label" data-i18n="c_hours">Otevírací doba</div>
+          <div class="contact-value" data-i18n="c_hours_val">Po–Čt: 15:00–01:00<br>Pá–So: 15:00–03:00<br>Ne: 15:00–00:00</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label" data-i18n="c_phone">Telefon</div>
+          <div class="contact-value"><a href="tel:+420">+420 XXX XXX XXX</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label" data-i18n="c_follow">Sledujte nás</div>
+          <div class="contact-value" style="display:flex;gap:16px;margin-top:4px;">
+            <a href="#" style="color:var(--gold);font-size:11px;letter-spacing:0.3em;text-transform:uppercase;">Instagram</a>
+            <a href="#" style="color:var(--gold);font-size:11px;letter-spacing:0.3em;text-transform:uppercase;">Facebook</a>
+          </div>
+        </div>
+      </div>
+      <div class="map-container">
+        <div class="map-overlay"></div>
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2572.3!2d12.856!3d50.2282!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47a099f8c48ffe1b%3A0x27d2b31f03bc27a6!2sRepublica%20Bar!5e0!3m2!1scs!2scz!4v1680000000000!5m2!1scs!2scz"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Republica Bar location">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Repub<span>lica</span></div>
+  <p class="footer-text" data-i18n="footer_text">© 2025 Republica Bar · Karlovy Vary</p>
+  <div class="footer-links">
+    <a href="#about" data-i18n="nav_about">O nás</a>
+    <a href="#services" data-i18n="nav_services">Služby</a>
+    <a href="#menu" data-i18n="nav_menu">Nápoje</a>
+    <a href="#contact" data-i18n="nav_contact">Kontakt</a>
+  </div>
+</footer>
+
+<script>
+// ===== TRANSLATIONS =====
+const i18n = {
+  cs: {
+    loader_sub: 'Karlovy Vary · Bar & Lounge',
+    nav_about: 'O nás', nav_adv: 'Výhody', nav_services: 'Služby', nav_menu: 'Nápoje', nav_contact: 'Kontakt',
+    hero_eyebrow: 'Karlovy Vary · Bar & Lounge',
+    hero_sub: 'Místo, kde se setkávají chutě a atmosféra',
+    hero_cta: 'Objevit více', scroll: 'Scroll',
+    about_label: 'O nás', about_title: 'Srdce Karlových Varů',
+    about_p1: '<strong>Republica Bar</strong> je více než jen bar. Jsme místo, kde se setkávají přátelé, kde se slaví výjimečné chvíle a kde každý večer vypráví svůj vlastní příběh.',
+    about_p2: 'Nacházíme se v srdci Karlových Varů, v ulici Úvalská 28, kde vás přivítá přátelská atmosféra, pečlivě připravené nápoje a nezapomenutelná hudba.',
+    about_p3: 'Naším posláním je nabídnout vám perfektní zážitek — ať přicházíte relaxovat, oslavovat nebo jednoduše si vychutnat výjimečný koktejl.',
+    stat1: 'Druhů nápojů', stat2: 'Skvělých večerů',
+    adv_label: 'Proč my', adv_title: 'Naše výhody',
+    adv1_title: 'Prémiový sortiment', adv1_text: 'Výběr z více než 100 druhů nápojů — od klasických koktejlů po exkluzivní alkoholy a nealkoholické speciality.',
+    adv2_title: 'Živá atmosféra', adv2_text: 'Pečlivě vybraná hudba a výjimečná atmosféra, která proměňuje každý večer v nezapomenutelný zážitek.',
+    adv3_title: 'Zkušení barmani', adv3_text: 'Náš tým zkušených barmanů připraví každý nápoj s maximální péčí a odborností.',
+    adv4_title: 'Ideální poloha', adv4_text: 'Srdce Karlových Varů — snadno dostupné, ve výborné lokalitě s možností parkování.',
+    adv5_title: 'Soukromé akce', adv5_text: 'Organizujeme narozeninové oslavy, firemní akce a soukromé večírky na míru vašim přáním.',
+    adv6_title: 'Vícejazyčný personál', adv6_text: 'Náš personál hovoří česky, anglicky, německy i rusky — přivítáme hosty z celého světa.',
+    serv_label: 'Služby', serv_title: 'Co nabízíme',
+    s1_title: 'Bar & Koktejly', s1_desc: 'Klasické i autorské koktejly, míchané poháry a prémiové alkoholy z celého světa. Každý nápoj je malým uměleckým dílem.',
+    s1_t1:'Koktejly',s1_t2:'Whisky',s1_t3:'Gin',s1_t4:'Rum',
+    s2_title: 'Prémiové nápoje', s2_desc: 'Bohatý výběr prémiových whisky, vodek, rumu a dalších destilátů. Pivo ze sudu i v lahvích, vína a šumivá vína.',
+    s2_t1:'Pivo',s2_t2:'Víno',s2_t3:'Prosecco',
+    s3_title: 'Soukromé oslavy', s3_desc: 'Pronajměte celý bar nebo jeho část pro vaši výjimečnou příležitost. Narozeniny, rozlučky, firemní večírky — vše připravíme na míru.',
+    s3_t1:'Narozeniny',s3_t2:'Firemní akce',s3_t3:'Večírky',
+    s4_title: 'Nealkoholické nápoje', s4_desc: 'Výběr džusů, limonád, kávy a čajů. Speciální mocktejly pro ty, kteří nekonzumují alkohol.',
+    s4_t1:'Káva',s4_t2:'Čaj',s4_t3:'Mocktejly',
+    menu_label: 'Sortiment', menu_title: 'Výběr nápojů',
+    tab1:'Koktejly',tab2:'Pivo & Víno',tab3:'Destiláty',tab4:'Nealko',
+    contact_label: 'Kontakt', contact_title: 'Najděte nás',
+    c_addr:'Adresa', c_hours:'Otevírací doba', c_hours_val:'Po–Čt: 15:00–01:00<br>Pá–So: 15:00–03:00<br>Ne: 15:00–00:00',
+    c_phone:'Telefon', c_follow:'Sledujte nás',
+    footer_text:'© 2025 Republica Bar · Karlovy Vary',
+    marquee: ['Prémiové koktejly','Živá hudba','Soukromé akce','Karlovy Vary','Bar & Lounge','Zkušení barmani','Výjimečná atmosféra','Více než 100 nápojů']
+  },
+  en: {
+    loader_sub: 'Karlovy Vary · Bar & Lounge',
+    nav_about: 'About', nav_adv: 'Advantages', nav_services: 'Services', nav_menu: 'Drinks', nav_contact: 'Contact',
+    hero_eyebrow: 'Karlovy Vary · Bar & Lounge',
+    hero_sub: 'Where flavours and atmosphere meet',
+    hero_cta: 'Discover More', scroll: 'Scroll',
+    about_label: 'About Us', about_title: 'Heart of Karlovy Vary',
+    about_p1: '<strong>Republica Bar</strong> is more than just a bar. We are a place where friends gather, exceptional moments are celebrated, and every evening tells its own story.',
+    about_p2: 'Located in the heart of Karlovy Vary at Úvalská 28, where you will be welcomed by a friendly atmosphere, carefully crafted drinks and unforgettable music.',
+    about_p3: 'Our mission is to offer you a perfect experience — whether you come to relax, celebrate, or simply enjoy an exceptional cocktail.',
+    stat1: 'Drink Varieties', stat2: 'Great Evenings',
+    adv_label: 'Why Us', adv_title: 'Our Advantages',
+    adv1_title: 'Premium Selection', adv1_text: 'Over 100 drink varieties — from classic cocktails to exclusive spirits and non-alcoholic specialties.',
+    adv2_title: 'Vibrant Atmosphere', adv2_text: 'Carefully curated music and exceptional atmosphere that turns every evening into an unforgettable experience.',
+    adv3_title: 'Expert Bartenders', adv3_text: 'Our team of experienced bartenders prepares every drink with maximum care and expertise.',
+    adv4_title: 'Prime Location', adv4_text: 'Heart of Karlovy Vary — easily accessible, excellent location with parking available.',
+    adv5_title: 'Private Events', adv5_text: 'We organise birthday parties, corporate events and private gatherings tailored to your wishes.',
+    adv6_title: 'Multilingual Staff', adv6_text: 'Our staff speaks Czech, English, German and Russian — welcoming guests from all over the world.',
+    serv_label: 'Services', serv_title: 'What We Offer',
+    s1_title: 'Bar & Cocktails', s1_desc: 'Classic and signature cocktails, mixed drinks and premium spirits from around the world. Every drink is a small work of art.',
+    s1_t1:'Cocktails',s1_t2:'Whisky',s1_t3:'Gin',s1_t4:'Rum',
+    s2_title: 'Premium Drinks', s2_desc: 'Rich selection of premium whisky, vodka, rum and other spirits. Draught and bottled beers, wines and sparkling wines.',
+    s2_t1:'Beer',s2_t2:'Wine',s2_t3:'Prosecco',
+    s3_title: 'Private Celebrations', s3_desc: 'Rent the whole bar or part of it for your special occasion. Birthdays, farewell parties, corporate events — we prepare everything to order.',
+    s3_t1:'Birthdays',s3_t2:'Corporate',s3_t3:'Parties',
+    s4_title: 'Non-Alcoholic', s4_desc: 'Selection of juices, lemonades, coffee and teas. Special mocktails for those who do not consume alcohol.',
+    s4_t1:'Coffee',s4_t2:'Tea',s4_t3:'Mocktails',
+    menu_label: 'Assortment', menu_title: 'Drink Selection',
+    tab1:'Cocktails',tab2:'Beer & Wine',tab3:'Spirits',tab4:'Soft Drinks',
+    contact_label: 'Contact', contact_title: 'Find Us',
+    c_addr:'Address', c_hours:'Opening Hours', c_hours_val:'Mon–Thu: 3PM–1AM<br>Fri–Sat: 3PM–3AM<br>Sun: 3PM–12AM',
+    c_phone:'Phone', c_follow:'Follow Us',
+    footer_text:'© 2025 Republica Bar · Karlovy Vary',
+    marquee: ['Premium Cocktails','Live Music','Private Events','Karlovy Vary','Bar & Lounge','Expert Bartenders','Exceptional Atmosphere','100+ Drinks']
+  },
+  de: {
+    loader_sub: 'Karlsbad · Bar & Lounge',
+    nav_about: 'Über uns', nav_adv: 'Vorteile', nav_services: 'Leistungen', nav_menu: 'Getränke', nav_contact: 'Kontakt',
+    hero_eyebrow: 'Karlsbad · Bar & Lounge',
+    hero_sub: 'Wo Geschmack und Atmosphäre aufeinandertreffen',
+    hero_cta: 'Mehr entdecken', scroll: 'Scrollen',
+    about_label: 'Über uns', about_title: 'Herz von Karlsbad',
+    about_p1: '<strong>Republica Bar</strong> ist mehr als nur eine Bar. Wir sind ein Ort, wo Freunde zusammenkommen, besondere Momente gefeiert werden und jeder Abend seine eigene Geschichte erzählt.',
+    about_p2: 'Im Herzen von Karlsbad, Úvalská 28, empfangen wir Sie mit freundlicher Atmosphäre, sorgfältig zubereiteten Getränken und unvergesslicher Musik.',
+    about_p3: 'Unsere Mission ist es, Ihnen ein perfektes Erlebnis zu bieten — ob Sie entspannen, feiern oder einfach einen außergewöhnlichen Cocktail genießen möchten.',
+    stat1: 'Getränkesorten', stat2: 'Tolle Abende',
+    adv_label: 'Warum wir', adv_title: 'Unsere Vorteile',
+    adv1_title: 'Premium-Sortiment', adv1_text: 'Über 100 Getränkesorten — von klassischen Cocktails bis hin zu exklusiven Spirituosen und alkoholfreien Spezialitäten.',
+    adv2_title: 'Lebendige Atmosphäre', adv2_text: 'Sorgfältig ausgewählte Musik und außergewöhnliche Atmosphäre, die jeden Abend zu einem unvergesslichen Erlebnis macht.',
+    adv3_title: 'Erfahrene Bartender', adv3_text: 'Unser Team erfahrener Bartender bereitet jedes Getränk mit größter Sorgfalt und Fachkenntnis zu.',
+    adv4_title: 'Ideale Lage', adv4_text: 'Im Herzen von Karlsbad — leicht erreichbar, ausgezeichnete Lage mit Parkmöglichkeiten.',
+    adv5_title: 'Private Veranstaltungen', adv5_text: 'Wir organisieren Geburtstagspartys, Firmenevents und private Feiern ganz nach Ihren Wünschen.',
+    adv6_title: 'Mehrsprachiges Personal', adv6_text: 'Unser Personal spricht Tschechisch, Englisch, Deutsch und Russisch — wir heißen Gäste aus aller Welt willkommen.',
+    serv_label: 'Leistungen', serv_title: 'Was wir anbieten',
+    s1_title: 'Bar & Cocktails', s1_desc: 'Klassische und Signature-Cocktails, gemischte Getränke und Premium-Spirituosen aus aller Welt. Jedes Getränk ist ein kleines Kunstwerk.',
+    s1_t1:'Cocktails',s1_t2:'Whisky',s1_t3:'Gin',s1_t4:'Rum',
+    s2_title: 'Premium-Getränke', s2_desc: 'Reiche Auswahl an Premium-Whisky, Wodka, Rum und anderen Spirituosen. Bier vom Fass und in Flaschen, Weine und Schaumweine.',
+    s2_t1:'Bier',s2_t2:'Wein',s2_t3:'Prosecco',
+    s3_title: 'Private Feiern', s3_desc: 'Mieten Sie die ganze Bar oder einen Teil davon für Ihren besonderen Anlass. Geburtstage, JGA-Partys, Firmenfeiern — alles nach Maß.',
+    s3_t1:'Geburtstage',s3_t2:'Firmenevents',s3_t3:'Partys',
+    s4_title: 'Alkoholfreie Getränke', s4_desc: 'Auswahl an Säften, Limonaden, Kaffee und Tees. Spezielle Mocktails für diejenigen, die keinen Alkohol konsumieren.',
+    s4_t1:'Kaffee',s4_t2:'Tee',s4_t3:'Mocktails',
+    menu_label: 'Sortiment', menu_title: 'Getränkeauswahl',
+    tab1:'Cocktails',tab2:'Bier & Wein',tab3:'Spirituosen',tab4:'Alkoholfrei',
+    contact_label: 'Kontakt', contact_title: 'Finden Sie uns',
+    c_addr:'Adresse', c_hours:'Öffnungszeiten', c_hours_val:'Mo–Do: 15–01 Uhr<br>Fr–Sa: 15–03 Uhr<br>So: 15–00 Uhr',
+    c_phone:'Telefon', c_follow:'Folgen Sie uns',
+    footer_text:'© 2025 Republica Bar · Karlsbad',
+    marquee: ['Premium-Cocktails','Livemusik','Private Events','Karlsbad','Bar & Lounge','Erfahrene Bartender','Außergewöhnliche Atmosphäre','100+ Getränke']
+  },
+  ru: {
+    loader_sub: 'Карловы Вары · Бар & Лаундж',
+    nav_about: 'О нас', nav_adv: 'Преимущества', nav_services: 'Услуги', nav_menu: 'Напитки', nav_contact: 'Контакт',
+    hero_eyebrow: 'Карловы Вары · Бар & Лаундж',
+    hero_sub: 'Место, где встречаются вкус и атмосфера',
+    hero_cta: 'Узнать больше', scroll: 'Прокрутить',
+    about_label: 'О нас', about_title: 'Сердце Карловых Вар',
+    about_p1: '<strong>Republica Bar</strong> — это больше, чем просто бар. Мы — место, где встречаются друзья, отмечаются особые моменты и каждый вечер рассказывает свою историю.',
+    about_p2: 'Мы находимся в самом сердце Карловых Вар, по адресу Úvalská 28, где вас встретит дружелюбная атмосфера, тщательно приготовленные напитки и незабываемая музыка.',
+    about_p3: 'Наша миссия — подарить вам идеальный опыт — приходите ли вы расслабиться, отпраздновать или просто насладиться исключительным коктейлем.',
+    stat1: 'Видов напитков', stat2: 'Отличных вечеров',
+    adv_label: 'Почему мы', adv_title: 'Наши преимущества',
+    adv1_title: 'Премиум ассортимент', adv1_text: 'Выбор из более чем 100 видов напитков — от классических коктейлей до эксклюзивного алкоголя и безалкогольных специалитетов.',
+    adv2_title: 'Живая атмосфера', adv2_text: 'Тщательно подобранная музыка и исключительная атмосфера, превращающая каждый вечер в незабываемый опыт.',
+    adv3_title: 'Опытные бармены', adv3_text: 'Наша команда опытных барменов готовит каждый напиток с максимальной заботой и профессионализмом.',
+    adv4_title: 'Идеальное расположение', adv4_text: 'Сердце Карловых Вар — легкодоступно, отличная локация с возможностью парковки.',
+    adv5_title: 'Частные мероприятия', adv5_text: 'Организуем дни рождения, корпоративные мероприятия и частные вечеринки по вашим пожеланиям.',
+    adv6_title: 'Многоязычный персонал', adv6_text: 'Наш персонал говорит по-чешски, по-английски, по-немецки и по-русски — принимаем гостей со всего мира.',
+    serv_label: 'Услуги', serv_title: 'Что мы предлагаем',
+    s1_title: 'Бар & Коктейли', s1_desc: 'Классические и авторские коктейли, смешанные напитки и премиальный алкоголь со всего мира. Каждый напиток — небольшое произведение искусства.',
+    s1_t1:'Коктейли',s1_t2:'Виски',s1_t3:'Джин',s1_t4:'Ром',
+    s2_title: 'Премиальные напитки', s2_desc: 'Богатый выбор премиального виски, водки, рома и других дистиллятов. Разливное и бутылочное пиво, вина и игристые вина.',
+    s2_t1:'Пиво',s2_t2:'Вино',s2_t3:'Просекко',
+    s3_title: 'Частные торжества', s3_desc: 'Арендуйте весь бар или его часть для особого случая. Дни рождения, мальчишники/девишники, корпоративы — всё под заказ.',
+    s3_t1:'Дни рождения',s3_t2:'Корпоратив',s3_t3:'Вечеринки',
+    s4_title: 'Безалкогольные напитки', s4_desc: 'Выбор соков, лимонадов, кофе и чаёв. Специальные мокктейли для тех, кто не употребляет алкоголь.',
+    s4_t1:'Кофе',s4_t2:'Чай',s4_t3:'Мокктейли',
+    menu_label: 'Ассортимент', menu_title: 'Выбор напитков',
+    tab1:'Коктейли',tab2:'Пиво & Вино',tab3:'Дистилляты',tab4:'Безалко',
+    contact_label: 'Контакт', contact_title: 'Найдите нас',
+    c_addr:'Адрес', c_hours:'Часы работы', c_hours_val:'Пн–Чт: 15:00–01:00<br>Пт–Сб: 15:00–03:00<br>Вс: 15:00–00:00',
+    c_phone:'Телефон', c_follow:'Следите за нами',
+    footer_text:'© 2025 Republica Bar · Карловы Вары',
+    marquee: ['Премиум коктейли','Живая музыка','Частные мероприятия','Карловы Вары','Бар и Лаундж','Опытные бармены','Исключительная атмосфера','100+ напитков']
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`.lang-btn`).forEach(b => { if (b.textContent.toLowerCase() === lang) b.classList.add('active'); });
+  const t = i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+  buildMarquee(lang);
+  document.documentElement.lang = lang;
+}
+
+function buildMarquee(lang) {
+  const items = i18n[lang].marquee;
+  const doubled = [...items,...items,...items,...items];
+  const track = document.getElementById('marqueeTrack');
+  track.innerHTML = doubled.map(m => `<div class="marquee-item">${m}</div>`).join('');
+}
+
+// ===== LOADER =====
+const letters = 'REPUBLICA'.split('');
+const logo = document.getElementById('loaderLogo');
+letters.forEach((l, i) => {
+  const s = document.createElement('span');
+  s.textContent = l;
+  s.style.animationDelay = `${0.1 + i * 0.06}s`;
+  logo.appendChild(s);
+});
+
+let prog = 0;
+const progEl = document.getElementById('loaderProgress');
+const progInterval = setInterval(() => {
+  prog += Math.random() * 15;
+  if (prog >= 100) { prog = 100; clearInterval(progInterval); }
+  progEl.textContent = Math.round(prog) + '%';
+}, 100);
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.classList.add('hide');
+    setTimeout(() => loader.style.display = 'none', 800);
+  }, 2200);
+});
+
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+function animRing() {
+  rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width='60px'; ring.style.height='60px'; ring.style.borderColor='var(--gold)'; });
+  el.addEventListener('mouseleave', () => { ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='var(--gold)'; });
+});
+
+// ===== NAVBAR SCROLL =====
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ===== REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.15 });
+revealEls.forEach(el => obs.observe(el));
+
+// ===== MENU TABS =====
+function switchTab(name) {
+  document.querySelectorAll('.menu-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===== MOBILE =====
+function toggleMobile() {
+  const m = document.getElementById('mobileMenu');
+  const b = document.getElementById('burger');
+  m.classList.toggle('open');
+  b.classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('burger').classList.remove('open');
+}
+
+// ===== PARTICLES =====
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.5 + 0.3,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    o: Math.random() * 0.5 + 0.1
+  });
+}
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201,168,76,${p.o})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ===== INIT =====
+buildMarquee('cs');
+</script>
+</body>
+</html>
